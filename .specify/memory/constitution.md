@@ -1,50 +1,94 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+SYNC IMPACT REPORT
+==================
+Version change: 0.0.0 → 1.0.0 (initial constitution)
+Modified principles: N/A (first version)
+Added sections:
+  - Core Principles (3 principles)
+  - Development Workflow
+  - Quality Gates
+  - Governance
+Removed sections: None
+Templates requiring updates:
+  - .specify/templates/plan-template.md: ✅ compatible (Constitution Check section exists)
+  - .specify/templates/spec-template.md: ✅ compatible (requirements and testing sections align)
+  - .specify/templates/tasks-template.md: ✅ compatible (phase structure supports principles)
+  - .specify/templates/checklist-template.md: ✅ compatible
+Follow-up TODOs: None
+-->
+
+# Music Analysis Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Quality First
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All code MUST meet quality standards before integration:
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- **Test-Driven Development**: Tests MUST be written before implementation code. The Red-Green-Refactor cycle is mandatory for all new functionality.
+- **Code Review**: All changes MUST be reviewed before merging. Reviews verify correctness, readability, and adherence to this constitution.
+- **Documentation**: Public APIs and complex logic MUST be documented. Documentation lives alongside code, not in separate locations.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Rationale**: Quality issues compound over time. Catching defects early through testing and review is orders of magnitude cheaper than fixing them in production.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Modular Architecture
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+The codebase MUST maintain clear boundaries and separation of concerns:
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- **Single Responsibility**: Each module, class, or function MUST have one clear purpose. If a component does multiple things, split it.
+- **Explicit Dependencies**: Dependencies MUST be explicit and injected, not hidden or global. This enables testing and substitution.
+- **Clean Interfaces**: Modules communicate through well-defined interfaces. Implementation details MUST NOT leak across boundaries.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Rationale**: Modular code is easier to understand, test, modify, and reuse. Tight coupling creates fragile systems where changes cascade unpredictably.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. Simplicity
+
+Favor simple, straightforward solutions:
+
+- **YAGNI (You Aren't Gonna Need It)**: Do NOT build features or abstractions for hypothetical future needs. Solve today's problem today.
+- **Minimal Dependencies**: Every external dependency is a liability. Add dependencies only when they provide clear, substantial value.
+- **Readable Over Clever**: Code is read far more often than written. Prefer obvious implementations over clever optimizations unless performance requires otherwise.
+
+**Rationale**: Complexity is the primary enemy of software maintainability. Simple systems are easier to debug, extend, and operate.
+
+## Development Workflow
+
+All feature development follows this process:
+
+1. **Specification**: Define requirements and acceptance criteria in spec.md
+2. **Planning**: Create implementation plan with technical decisions in plan.md
+3. **Task Breakdown**: Generate ordered tasks in tasks.md
+4. **Implementation**: Execute tasks following TDD practices
+5. **Review**: Verify changes meet specification and constitution
+
+Changes that skip steps MUST be justified and documented.
+
+## Quality Gates
+
+Before merging, all changes MUST pass:
+
+- [ ] All existing tests pass
+- [ ] New functionality has corresponding tests
+- [ ] Code follows project style and conventions
+- [ ] No new warnings or linting errors
+- [ ] Documentation updated for API changes
+- [ ] Constitution principles verified
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices in this repository.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Amendment Process**:
+1. Propose changes with rationale
+2. Review impact on existing code and workflows
+3. Update constitution version and changelog
+4. Communicate changes to all contributors
+
+**Versioning Policy**:
+- MAJOR: Principle removal or incompatible redefinition
+- MINOR: New principle or significant expansion
+- PATCH: Clarifications and non-semantic changes
+
+**Compliance**: All pull requests and code reviews MUST verify adherence to these principles. Deviations require explicit justification in the PR description.
+
+**Version**: 1.0.0 | **Ratified**: 2025-01-28 | **Last Amended**: 2025-01-28

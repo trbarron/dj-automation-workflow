@@ -1,0 +1,18 @@
+# Core dependencies for DJ Bot
+# Install on Raspberry Pi: pip install -r requirements.txt
+
+# Discord bot framework
+py-cord>=2.4.0
+
+# YouTube download
+yt-dlp>=2024.1.0
+
+# Audio fingerprinting (requires libchromaprint: apt install libchromaprint-tools)
+pyacoustid>=1.3.0
+
+# Environment configuration
+python-dotenv>=1.0.0
+
+# Note: aubio is installed via system package on Pi:
+#   apt install python3-aubio
+# This avoids ARM compilation issues
