@@ -53,7 +53,7 @@ class TestDJBotInit:
                 bot.config = mock_config
                 bot.repository = repository
                 bot.queue_processor = queue_processor
-                bot._status_messages = {}
+                bot._job_channels = {}
 
                 assert bot.config == mock_config
                 assert bot.repository == repository
@@ -92,27 +92,26 @@ class TestMessageParsing:
         assert args == ""
 
 
-class TestStatusMessages:
-    """Tests for status message tracking."""
+class TestChannelTracking:
+    """Tests for channel tracking for status updates."""
 
-    def test_status_message_tracking(self):
-        """Test that status messages are tracked by job ID."""
-        messages = {}
-        mock_message = MagicMock()
-        mock_message.id = 12345
+    def test_channel_tracking(self):
+        """Test that channels are tracked by job ID."""
+        channels = {}
+        mock_channel = MagicMock()
 
         job_id = 1
-        messages[job_id] = mock_message
+        channels[job_id] = mock_channel
 
-        assert messages.get(job_id) == mock_message
-        assert messages.get(999) is None
+        assert channels.get(job_id) == mock_channel
+        assert channels.get(999) is None
 
-    def test_status_message_cleanup(self):
-        """Test that completed job messages are cleaned up."""
-        messages = {1: MagicMock(), 2: MagicMock()}
+    def test_channel_cleanup(self):
+        """Test that completed job channels are cleaned up."""
+        channels = {1: MagicMock(), 2: MagicMock()}
 
         # Simulate cleanup after completion
-        messages.pop(1, None)
+        channels.pop(1, None)
 
-        assert 1 not in messages
-        assert 2 in messages
+        assert 1 not in channels
+        assert 2 in channels

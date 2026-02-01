@@ -125,7 +125,7 @@ class QueueProcessor:
                     logger.error(f"Job {job.id} failed: {e}")
                     job.mark_failed(str(e))
                     self.repository.update_job(job)
-                    await self._notify_status(job, f"[FAILED] {e}")
+                    await self._notify_status(job, f'```diff\n- FAILED\n  {e}\n```')
 
                 self._current_job = None
                 self._queue.task_done()
@@ -145,7 +145,7 @@ class QueueProcessor:
         # Stage 1: Searching
         job.status = JobStatus.SEARCHING
         self.repository.update_job(job)
-        await self._notify_status(job, f'Searching for "{job.query}"...')
+        await self._notify_status(job, f'```\n. SEARCH\n  {job.query}\n```')
 
         if not self.download_handler:
             raise RuntimeError("Download handler not configured")
@@ -158,7 +158,10 @@ class QueueProcessor:
         if not video_info:
             job.mark_failed(f'Could not find "{job.query}"')
             self.repository.update_job(job)
-            await self._notify_status(job, f'[NOT FOUND] Could not find "{job.query}"')
+            await self._notify_status(
+                job,
+                f'```diff\n- NOT FOUND\n  {job.query}\n```'
+            )
             return
 
         # Check for duplicates by YouTube ID
@@ -168,16 +171,15 @@ class QueueProcessor:
             self.repository.update_job(job)
             await self._notify_status(
                 job,
-                f"[EXISTS] Already in library: {existing.title}"
+                f"```\n= EXISTS\n  {existing.artist or 'Unknown'} - {existing.title}\n```"
             )
             return
 
         # Stage 2: Downloading
         job.status = JobStatus.DOWNLOADING
         self.repository.update_job(job)
-        await self._notify_status(
-            job, f'Downloading "{video_info.get("title", job.query)}"...'
-        )
+        title = video_info.get("title", job.query)
+        await self._notify_status(job, f'```\n. DOWNLOAD\n  {title}\n```')
 
         # Download audio
         song = await asyncio.get_event_loop().run_in_executor(
@@ -190,7 +192,7 @@ class QueueProcessor:
         if not song:
             job.mark_failed("Download failed")
             self.repository.update_job(job)
-            await self._notify_status(job, "[FAILED] Download failed")
+            await self._notify_status(job, f'```diff\n- FAILED\n  Download error\n```')
             return
 
         # Save song to database
@@ -211,7 +213,7 @@ class QueueProcessor:
                         self.repository.update_job(job)
                         await self._notify_status(
                             job,
-                            f"[DUPLICATE] Already have: {duplicate.title}"
+                            f"```\n= DUPLICATE\n  {duplicate.artist or 'Unknown'} - {duplicate.title}\n```"
                         )
                         return
 
@@ -224,7 +226,7 @@ class QueueProcessor:
         if self.analysis_handler:
             job.status = JobStatus.ANALYZING
             self.repository.update_job(job)
-            await self._notify_status(job, "Analyzing audio...")
+            await self._notify_status(job, '```\n. ANALYZE\n```')
 
             try:
                 analysis = await asyncio.get_event_loop().run_in_executor(
@@ -249,21 +251,46 @@ class QueueProcessor:
                             song.file_path = new_path
 
                     # Format completion message with analysis
+                    key_str = analysis.key or "?"
                     completion_msg = (
-                        f"[+] Added to library\n"
-                        f"File: {song.file_path}\n"
-                        f"BPM: {analysis.bpm:.0f} | "
-                        f"Key: {analysis.key or 'Unknown'} | "
-                        f"Energy: {analysis.intensity}/10"
+                        f"```diff\n"
+                        f"+ ADDED\n"
+                        f"──────────────────────────────\n"
+                        f"  {song.artist or 'Unknown'} - {song.title}\n"
+                        f"\n"
+                        f"  BPM {analysis.bpm:.0f}  |  Key {key_str}  |  Energy {analysis.intensity}/10\n"
+                        f"  {song.file_path}\n"
+                        f"```"
                     )
                 else:
-                    completion_msg = f"[+] Downloaded (analysis failed)\nFile: {song.file_path}"
+                    completion_msg = (
+                        f"```diff\n"
+                        f"+ ADDED\n"
+                        f"──────────────────────────────\n"
+                        f"  {song.title}\n"
+                        f"  {song.file_path}\n"
+                        f"```"
+                    )
 
             except Exception as e:
                 logger.warning(f"Analysis failed: {e}")
-                completion_msg = f"[+] Downloaded (analysis error)\nFile: {song.file_path}"
+                completion_msg = (
+                    f"```diff\n"
+                    f"+ ADDED (analysis error)\n"
+                    f"──────────────────────────────\n"
+                    f"  {song.title}\n"
+                    f"  {song.file_path}\n"
+                    f"```"
+                )
         else:
-            completion_msg = f"[+] Downloaded\nFile: {song.file_path}"
+            completion_msg = (
+                f"```diff\n"
+                f"+ ADDED\n"
+                f"──────────────────────────────\n"
+                f"  {song.title}\n"
+                f"  {song.file_path}\n"
+                f"```"
+            )
 
         # Mark song as ready
         from src.models import SongStatus

@@ -1,0 +1,21 @@
+[Unit]
+Description=DJ Bot - Discord music workflow automation
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=admin
+WorkingDirectory=/home/admin/djbot
+Environment=PATH=/home/admin/djbot/venv/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/home/admin/djbot/.env
+ExecStart=/home/admin/djbot/venv/bin/python -m src.main
+Restart=always
+RestartSec=10
+
+# Memory limit for Pi Zero 2 W
+MemoryMax=450M
+MemoryHigh=400M
+
+[Install]
+WantedBy=multi-user.target

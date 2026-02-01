@@ -45,8 +45,8 @@ class DJBot(discord.Bot):
         self.repository = repository
         self.queue_processor = queue_processor
 
-        # Track status messages for editing
-        self._status_messages: dict[int, discord.Message] = {}
+        # Track channels for status updates
+        self._job_channels: dict[int, discord.abc.Messageable] = {}
 
         # Set up status update callback
         self.queue_processor.on_status_update = self._on_job_status_update
@@ -112,14 +112,14 @@ class DJBot(discord.Bot):
             status=JobStatus.QUEUED,
         )
 
-        # Send initial status message
-        status_msg = await message.channel.send(f'Queued: "{query}"')
-
         # Enqueue job
         job = await self.queue_processor.enqueue(job)
 
-        # Track status message for updates
-        self._status_messages[job.id] = status_msg
+        # Track channel for status updates
+        self._job_channels[job.id] = message.channel
+
+        # Send initial status message
+        await message.channel.send(f'```\n> QUEUED\n  {query}\n```')
 
     async def _handle_command(
         self, message: discord.Message, content: str
@@ -142,26 +142,23 @@ class DJBot(discord.Bot):
     async def _on_job_status_update(self, job: DownloadJob, status: str) -> None:
         """Callback for job status updates.
 
-        Updates the Discord status message for the job.
+        Sends a new Discord message for each status update.
 
         Args:
             job: Download job.
             status: Status message text.
         """
-        status_msg = self._status_messages.get(job.id)
+        channel = self._job_channels.get(job.id)
 
-        if status_msg:
+        if channel:
             try:
-                await status_msg.edit(content=status)
-            except discord.NotFound:
-                # Message was deleted
-                pass
+                await channel.send(status)
             except discord.HTTPException as e:
-                logger.warning(f"Failed to update status message: {e}")
+                logger.warning(f"Failed to send status message: {e}")
 
-        # Clean up completed job messages after a delay
+        # Clean up completed jobs
         if job.status in (JobStatus.COMPLETE, JobStatus.FAILED):
-            self._status_messages.pop(job.id, None)
+            self._job_channels.pop(job.id, None)
 
     async def close(self) -> None:
         """Clean up on bot shutdown."""
