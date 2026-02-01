@@ -2,7 +2,7 @@
 # Deploy DJ Bot to Raspberry Pi
 set -e
 
-PI_HOST="djbot-pi"
+PI_HOST="admin@raspberrypi.local"
 REMOTE_DIR="/home/admin/djbot"
 
 echo "Deploying to $PI_HOST..."
@@ -13,6 +13,7 @@ ssh $PI_HOST "mkdir -p $REMOTE_DIR"
 # Sync source code (excluding venv, cache, etc.)
 rsync -avz --delete \
     --exclude '.venv/' \
+    --exclude 'venv/' \
     --exclude '__pycache__/' \
     --exclude '*.pyc' \
     --exclude '.git/' \

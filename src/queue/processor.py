@@ -125,7 +125,7 @@ class QueueProcessor:
                     logger.error(f"Job {job.id} failed: {e}")
                     job.mark_failed(str(e))
                     self.repository.update_job(job)
-                    await self._notify_status(job, f'```diff\n- FAILED\n  {e}\n```')
+                    await self._notify_status(job, f'```diff\n> FAILED\n  {e}\n```')
 
                 self._current_job = None
                 self._queue.task_done()
@@ -145,7 +145,7 @@ class QueueProcessor:
         # Stage 1: Searching
         job.status = JobStatus.SEARCHING
         self.repository.update_job(job)
-        await self._notify_status(job, f'```\n. SEARCH\n  {job.query}\n```')
+        await self._notify_status(job, f'```\n> SEARCH\n  {job.query}\n```')
 
         if not self.download_handler:
             raise RuntimeError("Download handler not configured")
@@ -160,7 +160,7 @@ class QueueProcessor:
             self.repository.update_job(job)
             await self._notify_status(
                 job,
-                f'```diff\n- NOT FOUND\n  {job.query}\n```'
+                f'```diff\n> NOT FOUND\n  {job.query}\n```'
             )
             return
 
@@ -171,7 +171,7 @@ class QueueProcessor:
             self.repository.update_job(job)
             await self._notify_status(
                 job,
-                f"```\n= EXISTS\n  {existing.artist or 'Unknown'} - {existing.title}\n```"
+                f"```\n> EXISTS\n  {existing.artist or 'Unknown'} - {existing.title}\n```"
             )
             return
 
@@ -179,7 +179,7 @@ class QueueProcessor:
         job.status = JobStatus.DOWNLOADING
         self.repository.update_job(job)
         title = video_info.get("title", job.query)
-        await self._notify_status(job, f'```\n. DOWNLOAD\n  {title}\n```')
+        await self._notify_status(job, f'```\n> DOWNLOAD\n  {title}\n```')
 
         # Download audio
         song = await asyncio.get_event_loop().run_in_executor(
@@ -213,7 +213,7 @@ class QueueProcessor:
                         self.repository.update_job(job)
                         await self._notify_status(
                             job,
-                            f"```\n= DUPLICATE\n  {duplicate.artist or 'Unknown'} - {duplicate.title}\n```"
+                            f"```\n> DUPLICATE\n  {duplicate.artist or 'Unknown'} - {duplicate.title}\n```"
                         )
                         return
 
@@ -226,7 +226,7 @@ class QueueProcessor:
         if self.analysis_handler:
             job.status = JobStatus.ANALYZING
             self.repository.update_job(job)
-            await self._notify_status(job, '```\n. ANALYZE\n```')
+            await self._notify_status(job, '```\n> ANALYZE\n```')
 
             try:
                 analysis = await asyncio.get_event_loop().run_in_executor(
@@ -254,7 +254,7 @@ class QueueProcessor:
                     key_str = analysis.key or "?"
                     completion_msg = (
                         f"```diff\n"
-                        f"+ ADDED\n"
+                        f"> ADDED\n"
                         f"──────────────────────────────\n"
                         f"  {song.artist or 'Unknown'} - {song.title}\n"
                         f"\n"
@@ -265,7 +265,7 @@ class QueueProcessor:
                 else:
                     completion_msg = (
                         f"```diff\n"
-                        f"+ ADDED\n"
+                        f"> ADDED\n"
                         f"──────────────────────────────\n"
                         f"  {song.title}\n"
                         f"  {song.file_path}\n"
@@ -276,7 +276,7 @@ class QueueProcessor:
                 logger.warning(f"Analysis failed: {e}")
                 completion_msg = (
                     f"```diff\n"
-                    f"+ ADDED (analysis error)\n"
+                    f"> ADDED (analysis error)\n"
                     f"──────────────────────────────\n"
                     f"  {song.title}\n"
                     f"  {song.file_path}\n"
@@ -285,7 +285,7 @@ class QueueProcessor:
         else:
             completion_msg = (
                 f"```diff\n"
-                f"+ ADDED\n"
+                f"> ADDED\n"
                 f"──────────────────────────────\n"
                 f"  {song.title}\n"
                 f"  {song.file_path}\n"
