@@ -1,5 +1,7 @@
 # DJ Workflow Automation
 
+> **Retired (December 2026).** This project is no longer developed, and the bot has been removed from the Pi. The code is kept for reference. Don't run the scripts in `deploy/`: they would install the bot on the Pi again.
+
 A Discord bot that automates the DJ music workflow: submit songs from your phone, download from YouTube, analyze audio properties, and organize your library by BPM.
 
 Designed to run on a Raspberry Pi Zero 2 W with music stored on a NAS.
